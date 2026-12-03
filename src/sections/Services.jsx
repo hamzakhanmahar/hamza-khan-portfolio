@@ -6,12 +6,18 @@ import Reveal from '../components/Reveal.jsx'
 import ServiceArt from '../components/ServiceArt.jsx'
 import { services } from '../data/services.js'
 import { useMedia, usePrefersReducedMotion } from '../hooks/useMedia.js'
+import { gsap, MQ, useGSAP } from '../motion/gsap.js'
 
-/** Three card surfaces that cycle through the deck, so neighbouring cards always differ. */
+/**
+ * Three card surfaces that cycle through the deck, so neighbouring cards always differ.
+ * Built from the fixed brand palette in index.css (ink / paper / lime), so they read as
+ * deliberate contrasting objects on both the dark and the light theme.
+ */
+const mix = (c, pct) => `color-mix(in srgb, ${c} ${pct}%, transparent)`
 const surfaces = [
-  { bg: 'linear-gradient(165deg,#2b2b33 0%,#16161a 100%)', fg: '#f3f1ee', mute: 'rgba(243,241,238,.64)', a1: '#f3f1ee', a2: 'rgba(243,241,238,.13)', ac: '#ff4d5a', btn: '#f3f1ee', btnFg: '#16161a', edge: 'rgba(255,255,255,.1)' },
-  { bg: 'linear-gradient(165deg,#f7f3eb 0%,#e3dccf 100%)', fg: '#16161a', mute: 'rgba(22,22,26,.64)', a1: '#16161a', a2: 'rgba(22,22,26,.09)', ac: '#ff4d5a', btn: '#16161a', btnFg: '#f7f3eb', edge: 'rgba(0,0,0,.06)' },
-  { bg: 'linear-gradient(165deg,#ff6a74 0%,#e23645 100%)', fg: '#ffffff', mute: 'rgba(255,255,255,.86)', a1: '#ffffff', a2: 'rgba(255,255,255,.24)', ac: '#16161a', btn: '#ffffff', btnFg: '#d92c3b', edge: 'rgba(255,255,255,.18)' },
+  { bg: 'var(--card-ink)', fg: 'var(--paper)', mute: mix('var(--paper)', 68), a1: 'var(--paper)', a2: mix('var(--paper)', 13), ac: 'var(--lime)', btn: 'var(--paper)', btnFg: 'var(--ink)', edge: mix('var(--paper)', 10) },
+  { bg: 'var(--card-paper)', fg: 'var(--ink)', mute: mix('var(--ink)', 66), a1: 'var(--ink)', a2: mix('var(--ink)', 9), ac: 'var(--olive)', btn: 'var(--ink)', btnFg: 'var(--paper)', edge: mix('var(--ink)', 10) },
+  { bg: 'var(--lime)', fg: 'var(--ink)', mute: mix('var(--ink)', 74), a1: 'var(--ink)', a2: mix('var(--ink)', 12), ac: 'var(--olive-deep)', btn: 'var(--ink)', btnFg: 'var(--lime)', edge: mix('var(--ink)', 8) },
 ]
 
 /** Where each card sits in the pile (0 = top). Alternating tilt makes the fanned-out stack. */
@@ -51,7 +57,7 @@ function Card({ s, surface, stack, flying, reduce, k, onAdvance, onSwipe }) {
         zIndex: services.length - stack,
         background: surface.bg,
         color: surface.fg,
-        boxShadow: `0 40px 70px -28px rgba(0,0,0,.75), inset 0 0 0 1px ${surface.edge}`,
+        boxShadow: `var(--shadow-card), inset 0 0 0 1px ${surface.edge}`,
         pointerEvents: top ? 'auto' : 'none',
         '--a1': surface.a1,
         '--a2': surface.a2,
@@ -108,8 +114,55 @@ export default function Services() {
   const [order, setOrder] = useState(() => services.map((_, i) => i))
   const [flying, setFlying] = useState(false)
   const timer = useRef(0)
+  const root = useRef(null)
+  const deck = useRef(null)
 
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  useGSAP(
+    () => {
+      const q = gsap.utils.selector(root)
+      const mm = gsap.matchMedia()
+      mm.add(MQ.motion, () => {
+        // the oversized backdrop word slides across as the section scrolls past
+        gsap.fromTo(
+          q('[data-backdrop]'),
+          { xPercent: 12 },
+          { xPercent: -12, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } },
+        )
+        // section panel opens from an inset card to full bleed
+        gsap.fromTo(
+          q('[data-panel]'),
+          { clipPath: 'inset(6% 4% 0% 4% round 2.5rem)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 0rem)', ease: 'none', scrollTrigger: { trigger: root.current, start: 'top 95%', end: 'top 25%', scrub: true } },
+        )
+      })
+      // desktop: the deck tilts towards the pointer in 3D
+      mm.add(MQ.desk, () => {
+        const el = deck.current
+        gsap.set(el, { transformPerspective: 1000 })
+        const rx = gsap.quickTo(el, 'rotationX', { duration: 0.8, ease: 'power3' })
+        const ry = gsap.quickTo(el, 'rotationY', { duration: 0.8, ease: 'power3' })
+        const move = (e) => {
+          const r = el.getBoundingClientRect()
+          ry(((e.clientX - (r.left + r.width / 2)) / r.width) * 14)
+          rx(((e.clientY - (r.top + r.height / 2)) / r.height) * -10)
+        }
+        const leave = () => {
+          rx(0)
+          ry(0)
+        }
+        const area = el.parentElement
+        area.addEventListener('pointermove', move)
+        area.addEventListener('pointerleave', leave)
+        return () => {
+          area.removeEventListener('pointermove', move)
+          area.removeEventListener('pointerleave', leave)
+        }
+      })
+    },
+    { scope: root },
+  )
 
   const next = useCallback(() => {
     if (flying) return
@@ -144,7 +197,8 @@ export default function Services() {
   const current = order[0]
 
   return (
-    <section id="services" aria-labelledby="services-title" className="section relative overflow-hidden border-t border-line">
+    <section ref={root} id="services" aria-labelledby="services-title" className="section relative isolate overflow-hidden">
+      <div data-panel className="absolute inset-0 -z-10 bg-bg-2" aria-hidden="true" />
       <div className="container-x">
         <SectionHeader index="03" label="Services" title="What I can build with you." id="services-title">
           <p className="text-muted">Web, apps, software and the data behind them, based on the work in my CV.</p>
@@ -155,7 +209,8 @@ export default function Services() {
         {/* oversized backdrop word the deck sits on */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -top-2 select-none text-center text-[clamp(4.2rem,18.5vw,16.5rem)] font-semibold leading-[0.85] tracking-[-0.055em] text-accent/[0.2] sm:top-2"
+          data-backdrop
+          className="pointer-events-none absolute inset-x-0 -top-2 select-none whitespace-nowrap text-center text-[clamp(4.2rem,18.5vw,16.5rem)] font-semibold leading-[0.85] tracking-[-0.055em] text-accent/[0.2] sm:top-2"
         >
           SERVICES
         </div>
@@ -167,7 +222,7 @@ export default function Services() {
           onKeyDown={onKeyDown}
           className="relative mx-auto flex flex-col items-center pt-[clamp(3rem,9vw,7rem)]"
         >
-          <div className="relative aspect-[1/1.5] w-[min(17rem,76vw)] sm:aspect-[1/1.3] sm:w-[19rem] lg:w-[20.5rem]">
+          <div ref={deck} className="relative aspect-[1/1.5] w-[min(17rem,76vw)] sm:aspect-[1/1.3] sm:w-[19rem] lg:w-[20.5rem]">
             {services.map((s, i) => (
               <Card
                 key={s.id}

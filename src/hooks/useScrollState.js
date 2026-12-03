@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { LAYOUT_EVENT } from '../utils/scroll.js'
 
 /** true once the page has scrolled past `threshold` px (rAF-throttled, passive). */
 export function useScrolled(threshold = 24) {
@@ -41,10 +42,10 @@ export function useActiveSection(ids) {
       if (el) io.observe(el)
     })
     attach()
-    // lazy-loaded sections mount later: re-attach shortly after
-    const t = setTimeout(attach, 1200)
+    // lazy-loaded sections mount later: re-attach when App signals the layout is complete
+    window.addEventListener(LAYOUT_EVENT, attach)
     return () => {
-      clearTimeout(t)
+      window.removeEventListener(LAYOUT_EVENT, attach)
       io.disconnect()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,4 +77,33 @@ export function useScrollProgressVar(ref) {
       if (raf.current) cancelAnimationFrame(raf.current)
     }
   }, [ref])
+}
+
+/**
+ * true while the visitor is scrolling down past `offset` px (used to tuck the navbar away).
+ * State only changes when the direction flips, so the navbar re-renders rarely.
+ */
+export function useHideOnScroll(offset = 160) {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const y = window.scrollY
+      const delta = y - last
+      if (Math.abs(delta) < 6) return
+      setHidden(delta > 0 && y > offset)
+      last = y
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [offset])
+  return hidden
 }

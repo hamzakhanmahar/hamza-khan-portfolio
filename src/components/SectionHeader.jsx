@@ -1,6 +1,7 @@
 import Reveal, { Rule } from './Reveal.jsx'
+import { RevealText } from './SplitText.jsx'
 
-/** "01 — ABOUT" label + animated rule + heading. Used by every section for consistent rhythm. */
+/** "01 — ABOUT" label + animated rule + heading whose words rise out of masks. Used by every section. */
 export default function SectionHeader({ index, label, title, children, id }) {
   return (
     <header className="mb-12 sm:mb-16 lg:mb-20">
@@ -10,9 +11,7 @@ export default function SectionHeader({ index, label, title, children, id }) {
       </Reveal>
       <Rule className="mt-5" />
       <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-end">
-        <Reveal as="h2" id={id} delay={80} className="h2 min-w-0 lg:col-span-8">
-          {title}
-        </Reveal>
+        <RevealText as="h2" id={id} text={title} className="h2 min-w-0 lg:col-span-8" />
         {children && (
           <Reveal delay={160} className="min-w-0 lg:col-span-4">
             {children}

@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Copy, Download, Mail, MessageCircle } from 'lucide-react'
 import Reveal from '../components/Reveal.jsx'
+import Magnetic from '../components/Magnetic.jsx'
+import RollText from '../components/RollText.jsx'
+import { SplitText } from '../components/SplitText.jsx'
+import { gsap, MQ, useGSAP } from '../motion/gsap.js'
 import { profile, socials } from '../data/profile.js'
 
 function CopyEmail() {
@@ -83,12 +87,42 @@ function ContactForm() {
 
 export default function Contact() {
   const links = socials.filter((s) => s.url)
+  const root = useRef(null)
+
+  useGSAP(
+    () => {
+      const q = gsap.utils.selector(root)
+      const mm = gsap.matchMedia()
+      mm.add(MQ.motion, () => {
+        // panel opens from an inset card to full bleed
+        gsap.fromTo(
+          q('[data-panel]'),
+          { clipPath: 'inset(5% 4% 0% 4% round 2.5rem)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 0rem)', ease: 'none', scrollTrigger: { trigger: root.current, start: 'top 95%', end: 'top 20%', scrub: true } },
+        )
+        // kinetic headline: characters rise and settle, scrubbed by scroll
+        gsap.fromTo(
+          q('[data-kinetic] .split-item'),
+          { yPercent: 110, rotate: 8 },
+          {
+            yPercent: 0,
+            rotate: 0,
+            ease: 'none',
+            stagger: 0.03,
+            scrollTrigger: { trigger: q('[data-kinetic]')[0], start: 'top 92%', end: 'top 45%', scrub: 0.6 },
+          },
+        )
+      })
+    },
+    { scope: root },
+  )
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="section relative overflow-hidden border-t border-line">
+    <section ref={root} id="contact" aria-labelledby="contact-title" className="section relative isolate overflow-hidden">
       <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div data-panel className="absolute inset-0 bg-bg-2" />
         <div className="bg-grid absolute inset-0 opacity-70" />
-        <div className="absolute -bottom-40 left-1/2 h-[26rem] w-[44rem] max-w-[120vw] -translate-x-1/2 rounded-full bg-accent/[0.09] blur-[130px]" />
+        <div className="absolute -bottom-40 left-1/2 h-[26rem] w-[44rem] max-w-[120vw] -translate-x-1/2 rounded-full bg-accent/[0.06] blur-[130px]" />
       </div>
 
       <div className="container-x">
@@ -99,10 +133,15 @@ export default function Contact() {
 
         <div className="mt-8 grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="min-w-0 lg:col-span-7">
-            <Reveal as="h2" id="contact-title" delay={60} className="display !text-[clamp(2.75rem,1.2rem+7.6vw,6.5rem)] !leading-[0.94]">
-              Have an idea?<br />
-              <span className="text-accent">Let&rsquo;s build it.</span>
-            </Reveal>
+            <h2 id="contact-title" data-kinetic className="display !text-[clamp(2.75rem,1.2rem+7.6vw,6.5rem)] !leading-[0.98]">
+              <span className="sr-only">Have an idea? Let’s build it.</span>
+              <span className="block">
+                <SplitText text="Have an idea?" by="chars" />
+              </span>
+              <span className="block text-accent">
+                <SplitText text={[['Let’s '], ['build', 'font-serif font-normal italic tracking-[-0.02em]'], [' it.']]} by="chars" />
+              </span>
+            </h2>
 
             <Reveal delay={140}>
               <p className="lead mt-8 max-w-[46ch]">
@@ -112,21 +151,22 @@ export default function Contact() {
             </Reveal>
 
             <Reveal delay={200} className="mt-9 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
-              <a
+              <Magnetic
                 href={`mailto:${profile.email}?subject=${encodeURIComponent('Project inquiry')}`}
-                className="btn btn-primary"
+                strength={0.4}
+                className="btn btn-primary !min-h-[3.5rem] !rounded-full !px-7"
               >
-                Let&rsquo;s Talk
+                <RollText text="Let’s Talk" />
                 <ArrowRight size={18} className="i-arrow-right" aria-hidden="true" />
-              </a>
-              <a href={`mailto:${profile.email}`} className="btn btn-ghost">
+              </Magnetic>
+              <Magnetic href={`mailto:${profile.email}`} className="btn btn-ghost !min-h-[3.5rem] !rounded-full">
                 <Mail size={17} aria-hidden="true" />
-                Email Me
-              </a>
-              <a href={profile.resume.href} download={profile.resume.fileName} className="btn btn-quiet">
+                <RollText text="Email Me" />
+              </Magnetic>
+              <Magnetic href={profile.resume.href} download={profile.resume.fileName} className="btn btn-quiet !min-h-[3.5rem] !rounded-full">
                 <Download size={17} aria-hidden="true" />
-                Download CV
-              </a>
+                <RollText text="Download CV" />
+              </Magnetic>
             </Reveal>
 
             <Reveal delay={260}>

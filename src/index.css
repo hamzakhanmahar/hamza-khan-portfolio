@@ -1,33 +1,104 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   DESIGN TOKENS
-   One accent only. Derived from the crimson rim-light in the portrait
-   so photo and interface read as one system.
-   To re-theme the whole site, change --color-accent (and --accent-rgb).
+   DESIGN TOKENS — "Obsidian + Acid Lime"
+   Every colour in the UI comes from the variables below. Components use
+   the Tailwind names (bg-bg, text-fg, text-accent, border-line …), which
+   map straight onto these variables via @theme inline, so switching
+   [data-theme] on <html> re-themes the whole site with no re-render.
+   The initial theme is set before first paint by the script in index.html.
 ------------------------------------------------------------------- */
 @theme {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  --color-bg: #0a0a0b;
-  --color-bg-2: #111113;
-  --color-bg-3: #18181b;
-  --color-line: rgb(255 255 255 / 0.09);
-  --color-line-strong: rgb(255 255 255 / 0.18);
-  --color-fg: #f3f1ee;
-  --color-muted: #a3a3ab;
-  --color-dim: #80808a;
-  --color-accent: #ff4d5a;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
   --breakpoint-xs: 26rem;
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+}
+
 :root {
-  --accent-rgb: 255 77 90;
+  /* fixed brand palette (same in both themes; used for contrasting surfaces) */
+  --ink: #0b0d0c;
+  --paper: #f5f5f0;
+  --lime: #c7f36b;
+  --olive: #527a16;
+  --olive-deep: #2e4a0b;
+  --card-ink: #1a1e1b;
+
+  /* motion tokens (mirrored in src/motion/gsap.js) */
+  --dur-fast: 0.25s;
+  --dur-base: 0.6s;
+  --dur-slow: 1.2s;
+
   --nav-h: 4.25rem;
+}
+
+/* DARK (default) — contrast on --bg: fg 17.8:1 · muted 8.2:1 · dim 6.0:1 · accent 15.3:1 */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0d0c;
+  --bg-2: #121513;
+  --bg-3: #191d1a;
+  --fg: #f5f5f0;
+  --muted: #a4aaa1;
+  --dim: #8a9087;
+  --line: rgb(245 245 240 / 0.09);
+  --line-strong: rgb(245 245 240 / 0.18);
+  --accent: #c7f36b;
+  --accent-hover: #d6f78f;
+  --on-accent: #0b0d0c;
+  --card-paper: #f2f1ea;
+
+  --shadow-deep: 0 40px 90px -40px rgb(0 0 0 / 0.95);
+  --shadow-portrait: 0 30px 80px -30px rgb(0 0 0 / 0.9);
+  --shadow-card: 0 40px 70px -28px rgb(0 0 0 / 0.75);
+  --shadow-glow: 0 40px 100px -40px color-mix(in srgb, var(--accent) 22%, transparent);
+
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --grain-opacity: 0.05;
+}
+
+/* LIGHT — contrast on --bg: fg 16.2:1 · muted/dim 4.8:1 · accent 4.7:1 · on-accent 4.7:1 */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7f2;
+  --bg-2: #f0f2eb;
+  --bg-3: #e7eae1;
+  --fg: #171b15;
+  --muted: #687064;
+  --dim: #687064;
+  --line: rgb(23 27 21 / 0.1);
+  --line-strong: rgb(23 27 21 / 0.2);
+  --accent: #527a16;
+  --accent-hover: #456813;
+  --on-accent: #f6f7f2;
+  --card-paper: #ffffff;
+
+  --shadow-deep: 0 40px 90px -40px rgb(23 27 21 / 0.35);
+  --shadow-portrait: 0 30px 80px -30px rgb(23 27 21 / 0.4);
+  --shadow-card: 0 40px 70px -28px rgb(23 27 21 / 0.28);
+  --shadow-glow: 0 40px 100px -40px color-mix(in srgb, var(--accent) 35%, transparent);
+
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --grain-opacity: 0.045;
 }
 
 /* ------------------------------------------------------------------
@@ -36,8 +107,7 @@
 @layer base {
   html {
     background: var(--color-bg);
-    color-scheme: dark;
-    scroll-behavior: smooth;
+    scroll-behavior: smooth; /* only used when Lenis is off; Lenis scrolls with behavior: "instant" */
     scroll-padding-top: 4.5rem;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -66,13 +136,18 @@
 
   ::selection {
     background: var(--color-accent);
-    color: #0a0a0b;
+    color: var(--color-on-accent);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 3px;
     border-radius: 6px;
+  }
+
+  /* sections receive programmatic focus from goTo(): keep screen-reader context, skip the outline */
+  [tabindex="-1"]:focus {
+    outline: none;
   }
 
   button,
@@ -182,7 +257,7 @@
   }
   .btn-primary {
     background: var(--color-accent);
-    color: #0a0a0b;
+    color: var(--color-on-accent);
   }
   .btn-ghost {
     background: transparent;
@@ -190,24 +265,24 @@
     border-color: var(--color-line-strong);
   }
   .btn-quiet {
-    background: rgb(255 255 255 / 0.04);
+    background: color-mix(in srgb, var(--color-fg) 4%, transparent);
     color: var(--color-fg);
     border-color: var(--color-line);
   }
   @media (hover: hover) {
     .btn-primary:hover {
-      background: #ff6b76;
+      background: var(--color-accent-hover);
       transform: translateY(-2px);
-      box-shadow: 0 10px 30px -12px rgb(var(--accent-rgb) / 0.55);
+      box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--color-accent) 55%, transparent);
     }
     .btn-ghost:hover {
-      border-color: rgb(var(--accent-rgb) / 0.7);
-      background: rgb(var(--accent-rgb) / 0.06);
+      border-color: color-mix(in srgb, var(--color-accent) 70%, transparent);
+      background: color-mix(in srgb, var(--color-accent) 6%, transparent);
       transform: translateY(-2px);
     }
     .btn-quiet:hover {
       border-color: var(--color-line-strong);
-      background: rgb(255 255 255 / 0.07);
+      background: color-mix(in srgb, var(--color-fg) 7%, transparent);
       transform: translateY(-2px);
     }
     .btn:hover .i-arrow-right {
@@ -228,7 +303,7 @@
     padding: 0.2rem 0.7rem;
     border: 1px solid var(--color-line);
     border-radius: 6px;
-    background: rgb(255 255 255 / 0.025);
+    background: color-mix(in srgb, var(--color-fg) 2.5%, transparent);
     font-family: var(--font-mono);
     font-size: 0.72rem;
     letter-spacing: 0.02em;
@@ -249,7 +324,7 @@
     padding: 0.7rem 1rem;
     border-radius: 8px;
     background: var(--color-accent);
-    color: #0a0a0b;
+    color: var(--color-on-accent);
     font-weight: 600;
     transition: transform 0.2s ease;
   }
@@ -273,8 +348,8 @@
   /* background grid used in hero + contact */
   .bg-grid {
     background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+      linear-gradient(to right, color-mix(in srgb, var(--color-fg) 4.5%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-fg) 4.5%, transparent) 1px, transparent 1px);
     background-size: 72px 72px;
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%);
     mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 20%, transparent 75%);
@@ -326,8 +401,8 @@
   inset: 0;
   z-index: 70;
   pointer-events: none;
-  opacity: 0.05;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  opacity: var(--grain-opacity);
+  background-image: var(--grain);
 }
 
 @keyframes drift-a {
@@ -350,11 +425,11 @@
 }
 @keyframes pulse-dot {
   0% {
-    box-shadow: 0 0 0 0 rgb(var(--accent-rgb) / 0.55);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 9px rgb(var(--accent-rgb) / 0);
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--color-accent) 0%, transparent);
   }
 }
 @keyframes flow-down {
@@ -391,6 +466,52 @@
 }
 
 /* ------------------------------------------------------------------
+   ELEVATION (theme-aware shadows)
+------------------------------------------------------------------- */
+.elev-deep {
+  box-shadow: var(--shadow-deep);
+}
+.elev-portrait {
+  box-shadow: var(--shadow-portrait);
+}
+@media (hover: hover) {
+  .elev-deep.hover-glow:hover {
+    box-shadow: var(--shadow-glow);
+  }
+}
+
+/* Tech brand colours: dark-theme and light-theme variants are set inline by Skills */
+.brand-tile {
+  --brand: var(--brand-d);
+}
+[data-theme="light"] .brand-tile {
+  --brand: var(--brand-l);
+}
+
+/* ------------------------------------------------------------------
+   THEME SWITCH
+   View Transitions draw a circular reveal (src/theme/theme.js);
+   browsers without them get a short colour cross-fade instead.
+------------------------------------------------------------------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.theme-fade,
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    border-color 0.45s ease,
+    fill 0.45s ease,
+    stroke 0.45s ease,
+    box-shadow 0.45s ease !important;
+}
+
+/* ------------------------------------------------------------------
    PORTRAIT
 ------------------------------------------------------------------- */
 .portrait-shape {
@@ -421,4 +542,254 @@
   .rule {
     transform: scaleX(1) !important;
   }
+}
+
+/* ==================================================================
+   MOTION + INTERACTION LAYER
+================================================================== */
+
+/* fine pointer, wide screen: where hover-driven interactions (cursor previews) apply */
+@custom-variant desk (@media (hover: hover) and (pointer: fine) and (min-width: 64rem));
+
+/* ---------- split text (src/components/SplitText.jsx) ---------- */
+.split-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.split-mask {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  /* room for descenders / italic overhang, cancelled out so layout is unchanged */
+  padding: 0 0.06em 0.12em 0.02em;
+  margin: 0 -0.06em -0.12em -0.02em;
+}
+.split-item {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ---------- letter roll (src/components/RollText.jsx) ---------- */
+.roll {
+  display: inline-flex;
+}
+.roll-inner {
+  display: inline-flex;
+  overflow: clip;
+  line-height: 1.2;
+  height: 1.2em;
+}
+.roll-c {
+  display: inline-block;
+  text-shadow: 0 1.2em currentColor;
+  transition: transform 0.55s var(--ease-out-expo);
+  transition-delay: calc(var(--i) * 16ms);
+}
+@media (hover: hover) {
+  :is(a, button):hover .roll-c {
+    transform: translateY(-1.2em);
+  }
+}
+:is(a, button):focus-visible .roll-c {
+  transform: translateY(-1.2em);
+}
+
+/* ---------- custom cursor (src/components/Cursor.jsx) ---------- */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor :is(input, textarea, select, [contenteditable]) {
+  cursor: text !important;
+}
+.cursor {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cursor[data-visible="true"] {
+  opacity: 1;
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transition:
+    scale 0.35s var(--ease-out-expo),
+    opacity 0.2s ease;
+}
+.cursor-ring-inner {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-fg) 45%, transparent);
+  transition:
+    width 0.5s var(--ease-out-expo),
+    height 0.5s var(--ease-out-expo),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    opacity 0.3s ease,
+    scale 0.3s var(--ease-out-expo);
+}
+.cursor-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-on-accent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.cursor[data-mode="link"] .cursor-ring-inner {
+  width: 3.5rem;
+  height: 3.5rem;
+  background: color-mix(in srgb, var(--color-fg) 8%, transparent);
+  border-color: transparent;
+}
+.cursor[data-mode="link"] .cursor-dot {
+  scale: 0;
+}
+.cursor[data-mode="view"] .cursor-ring-inner {
+  width: 5.75rem;
+  height: 5.75rem;
+  background: var(--color-accent);
+  border-color: transparent;
+}
+.cursor[data-mode="view"] .cursor-label {
+  opacity: 1;
+  transition-delay: 0.1s;
+}
+.cursor[data-mode="view"] .cursor-dot,
+.cursor[data-mode="text"] .cursor-dot {
+  scale: 0;
+}
+.cursor[data-mode="text"] .cursor-ring-inner {
+  opacity: 0;
+}
+.cursor[data-down="true"] .cursor-ring-inner {
+  scale: 0.85;
+}
+
+/* ---------- navigation ---------- */
+.nav-shell {
+  transition:
+    translate 0.6s var(--ease-out-expo),
+    background-color 0.5s ease,
+    border-color 0.5s ease,
+    backdrop-filter 0.5s ease,
+    opacity 0.5s ease;
+}
+.nav-shell[data-hidden="true"] {
+  translate: 0 -110%;
+}
+.nav-pill {
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    width 0.6s var(--ease-out-expo),
+    opacity 0.3s ease;
+}
+
+/* ---------- scroll indicator ---------- */
+@keyframes scroll-line {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  55% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+.scroll-line {
+  animation: scroll-line 2.2s var(--ease-in-out-quart) infinite;
+}
+
+/* ---------- project index (desktop hover list) ---------- */
+@media (hover: hover) {
+  .project-list:hover .project-row:not(:hover) {
+    opacity: 0.32;
+  }
+}
+.project-row {
+  transition: opacity 0.5s ease;
+}
+
+/* ---------- principles dial (About, pinned on desktop) ---------- */
+.dial-on .dial-stage {
+  position: relative;
+  height: 100svh;
+  display: grid;
+  align-items: center;
+}
+.dial-on .dial-list {
+  position: relative;
+  height: 0;
+}
+.dial-on .dial-item {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  translate: 0 -50%;
+  will-change: transform, opacity, filter;
+}
+.dial-num {
+  display: none;
+}
+.dial-on .dial-num {
+  display: flex;
+}
+.dial-on .dial-list {
+  display: block;
+  overflow: visible;
+  border: 0;
+  background: none;
+  border-radius: 0;
+}
+.dial-on .dial-item {
+  background: none;
+  padding: 0;
+  /* Reveal's CSS entrance is replaced by the dial itself */
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.dial-on .dial-icon {
+  width: 2rem;
+  height: 2rem;
+}
+.dial-on .dial-title {
+  margin-top: 1.25rem;
+  font-size: clamp(2.5rem, 1rem + 3.4vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 620;
+}
+.dial-on .dial-text {
+  margin-top: 1rem;
+  max-width: 34ch;
+  font-size: clamp(1.05rem, 0.9rem + 0.4vw, 1.3rem);
+}
+.gallery-viewport.gallery-on {
+  overflow: visible;
 }

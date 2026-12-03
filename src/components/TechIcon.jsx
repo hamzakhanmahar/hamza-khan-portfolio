@@ -40,11 +40,18 @@ const luminance = (hex) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
-/** Official brand colour, swapped for the page's off-white when it would vanish on a dark background. */
-export function brandColor(key) {
+/**
+ * Official brand colour per theme, as { dark, light }:
+ *  - near-black brands (Express, GitHub, Mongoose) use the page's text colour in both themes
+ *  - very light brands (React, JavaScript …) are deepened on the light theme so they stay visible
+ */
+export function brandColors(key) {
   const i = icons[key]
-  if (!i) return '#f3f1ee'
-  return luminance(i.hex) < 0.1 ? '#f3f1ee' : `#${i.hex}`
+  if (!i) return { dark: 'var(--fg)', light: 'var(--fg)' }
+  const lum = luminance(i.hex)
+  const hex = `#${i.hex}`
+  if (lum < 0.1) return { dark: 'var(--fg)', light: 'var(--fg)' }
+  return { dark: hex, light: lum > 0.35 ? `color-mix(in srgb, ${hex} 62%, #171b15)` : hex }
 }
 
 export default function TechIcon({ name, size = 28 }) {

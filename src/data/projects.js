@@ -6,6 +6,9 @@
  * Links: none yet, on purpose. When you have real URLs, add them like:
  *    links: { live: 'https://…', github: 'https://…' }
  * and the project block will render the buttons automatically.
+ *
+ * `id` is also the case-study URL: /work/<id>.
+ * `context` (optional) is only set where the CV states it (see experience.js).
  */
 export const projects = [
   {
@@ -22,6 +25,7 @@ export const projects = [
       'RESTful APIs on MongoDB for secure, efficient data management',
     ],
     technologies: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'Tailwind CSS'],
+    context: 'Built and enhanced at A-Net Cyber Solutions as part of my full-time role.',
     visualAlt:
       'She Commerce: desktop storefront with a hero banner of handmade Sindhi crafts, category circles and featured products, beside the mobile app.',
     featured: true,
