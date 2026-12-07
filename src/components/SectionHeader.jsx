@@ -6,7 +6,7 @@ export default function SectionHeader({ index, label, title, children, id }) {
   return (
     <header className="mb-12 sm:mb-16 lg:mb-20">
       <Reveal className="flex items-center gap-4">
-        <span className="eyebrow !text-accent">{index}</span>
+        <span className="eyebrow !text-accent-ink">{index}</span>
         <span className="eyebrow">— {label}</span>
       </Reveal>
       <Rule className="mt-5" />

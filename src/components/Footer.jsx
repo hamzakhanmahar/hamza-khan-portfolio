@@ -2,8 +2,7 @@ import { useRef } from 'react'
 import { ArrowUp, ArrowUpRight } from 'lucide-react'
 import Logo from './Logo.jsx'
 import RollText from './RollText.jsx'
-import Magnetic from './Magnetic.jsx'
-import { SplitText } from './SplitText.jsx'
+import ParticleName from './ParticleName.jsx'
 import { navItems, profile, socials } from '../data/profile.js'
 import { anchorClick, sectionHref } from '../utils/scroll.js'
 import { useLocalTime } from '../hooks/useLocalTime.js'
@@ -11,7 +10,8 @@ import { gsap, MQ, useGSAP } from '../motion/gsap.js'
 
 /**
  * Closing scene: the footer content rises out from under the page (curtain reveal) and the
- * oversized name assembles letter by letter as you reach the very end.
+ * oversized dot-matrix name assembles letter by letter as you reach the very end (click it to
+ * send a particle wave through the letters — see ParticleName).
  */
 export default function Footer() {
   const root = useRef(null)
@@ -28,16 +28,6 @@ export default function Footer() {
           { yPercent: -35 },
           { yPercent: 0, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom bottom', scrub: true } },
         )
-        gsap.fromTo(
-          q('[data-word] .split-item'),
-          { yPercent: 105 },
-          {
-            yPercent: 0,
-            ease: 'none',
-            stagger: 0.04,
-            scrollTrigger: { trigger: q('[data-word]')[0], start: 'top bottom', end: 'bottom bottom', scrub: 0.5 },
-          },
-        )
       })
     },
     { scope: root },
@@ -49,11 +39,11 @@ export default function Footer() {
         <div className="grid gap-12 md:grid-cols-12">
           <div className="min-w-0 md:col-span-5">
             <p className="font-serif text-[clamp(2rem,1.2rem+2.4vw,3.25rem)] italic leading-[1.05]">
-              Have an idea? <span className="text-accent">Let&rsquo;s build it.</span>
+              Have an idea? <span className="text-accent-ink">Let&rsquo;s build it.</span>
             </p>
             <a
               href={`mailto:${profile.email}`}
-              className="mt-6 inline-flex min-h-11 items-center gap-2 break-all text-[clamp(1rem,0.9rem+0.4vw,1.2rem)] font-medium underline decoration-line-strong underline-offset-[6px] transition-colors hover:text-accent hover:decoration-accent"
+              className="mt-6 inline-flex min-h-11 items-center gap-2 break-all text-[clamp(1rem,0.9rem+0.4vw,1.2rem)] font-medium underline decoration-line-strong underline-offset-[6px] transition-colors hover:text-accent-ink hover:decoration-accent"
             >
               {profile.email}
             </a>
@@ -104,10 +94,13 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* closing wordmark */}
-        <p data-word className="mt-16 select-none whitespace-nowrap text-center text-[clamp(2.6rem,12.2vw,11.5rem)] font-semibold uppercase leading-[0.8] tracking-[-0.06em] sm:mt-20">
-          <SplitText text={profile.name} by="chars" />
-        </p>
+        {/* closing wordmark — interactive dot-matrix typography */}
+        <div className="mt-16 sm:mt-20">
+          <ParticleName
+            text={profile.name}
+            className="select-none whitespace-nowrap text-center text-[clamp(2.6rem,12.2vw,11.5rem)] font-semibold uppercase leading-[0.8] tracking-[-0.06em]"
+          />
+        </div>
 
         <div className="mt-8 flex flex-col gap-4 border-t border-line py-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -117,14 +110,14 @@ export default function Footer() {
               <p className="meta">Karachi, Pakistan · {time} local time</p>
             </div>
           </div>
-          <Magnetic
+          <a
             href={sectionHref('home')}
             onClick={anchorClick('home')}
             className="btn btn-quiet !min-h-11 self-start !rounded-full !px-4 text-[0.85rem] sm:self-auto"
           >
             <RollText text="Back to top" />
             <ArrowUp size={15} aria-hidden="true" />
-          </Magnetic>
+          </a>
         </div>
       </div>
     </footer>

@@ -10,21 +10,25 @@
       content="Hamza Khan is a MERN Stack Developer from Karachi, Pakistan, specializing in React, Node.js, Express, MongoDB and modern full-stack web applications."
     />
     <meta name="author" content="Hamza Khan" />
-    <meta name="theme-color" content="#0b0d0c" />
+    <meta name="theme-color" content="#0c0c0e" />
     <meta name="color-scheme" content="dark light" />
-    <!-- Theme before first paint (no flash): saved choice → OS preference → dark.
-         Keep the key and colours in sync with src/theme/theme.js. -->
+    <!-- Visual theme + appearance before first paint (no flash).
+         palette: saved → 'studio' · mode: saved → OS preference → dark.
+         Keep keys and colours in sync with src/theme/theme.js. -->
     <script>
       (function () {
-        var d = document.documentElement, t = 'dark'
+        var d = document.documentElement, t = 'dark', p = 'studio'
         try {
           t = localStorage.getItem('hk-theme')
           if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+          p = localStorage.getItem('hk-palette') === 'warm' ? 'warm' : 'studio'
         } catch (e) { t = 'dark' }
         d.setAttribute('data-theme', t)
+        d.setAttribute('data-palette', p)
         d.style.colorScheme = t
+        var c = { studio: { dark: '#0c0c0e', light: '#f5f5f3' }, warm: { dark: '#222438', light: '#f7f3ec' } }
         var m = document.querySelector('meta[name="theme-color"]')
-        if (m) m.setAttribute('content', t === 'light' ? '#f6f7f2' : '#0b0d0c')
+        if (m) m.setAttribute('content', c[p][t])
       })()
     </script>
     <link rel="canonical" href="%VITE_SITE_URL%/" />
@@ -85,16 +89,16 @@
       type="image/webp"
       href="/images/hamza-khan-profile.webp"
       imagesrcset="/images/hamza-khan-profile-480.webp 480w, /images/hamza-khan-profile.webp 960w"
-      imagesizes="(min-width: 1024px) 440px, (min-width: 640px) 400px, min(340px, 80vw)"
+      imagesizes="(min-width: 1280px) 260px, (min-width: 1024px) 240px, (min-width: 640px) 190px, 40vw"
       fetchpriority="high"
     />
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <p style="padding:2rem;font-family:system-ui;color:#f5f5f0;background:#0b0d0c">
+      <p style="padding:2rem;font-family:system-ui;color:#f4f4f2;background:#0c0c0e">
         Hamza Khan — MERN Stack Developer, Karachi, Pakistan. Please enable JavaScript to view this portfolio, or
-        email <a href="mailto:786hkmhr@gmail.com" style="color:#c7f36b">786hkmhr@gmail.com</a>.
+        email <a href="mailto:786hkmhr@gmail.com" style="color:#7b91ff">786hkmhr@gmail.com</a>.
       </p>
     </noscript>
     <script type="module" src="/src/main.jsx"></script>

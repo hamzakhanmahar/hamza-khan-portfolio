@@ -9,8 +9,8 @@ export default function NotFound() {
   return (
     <section className="section flex min-h-[100svh] items-center pt-[var(--nav-h)]">
       <div className="container-x">
-        <p className="eyebrow !text-accent">404</p>
-        <RevealText as="h1" text={[['This page '], ['doesn’t exist.', 'font-serif italic font-normal text-accent']]} className="display mt-6 !text-[clamp(3rem,1rem+8vw,8rem)]" />
+        <p className="eyebrow !text-accent-ink">404</p>
+        <RevealText as="h1" text={[['This page '], ['doesn’t exist.', 'font-serif italic font-normal text-accent-ink']]} className="display mt-6 !text-[clamp(3rem,1rem+8vw,8rem)]" />
         <Link to="/" className="btn btn-primary mt-10">Back to the homepage</Link>
       </div>
     </section>

@@ -3,6 +3,7 @@ import Hero from '../sections/Hero.jsx'
 import About from '../sections/About.jsx'
 import Experience from '../sections/Experience.jsx'
 import Services from '../sections/Services.jsx'
+import Process from '../sections/Process.jsx'
 import Skills from '../sections/Skills.jsx'
 import Education from '../sections/Education.jsx'
 import Contact from '../sections/Contact.jsx'
@@ -68,6 +69,7 @@ export default function Home({ ready }) {
       <About />
       <Experience />
       <Services />
+      <Process />
       <Suspense fallback={<ProjectsFallback />}>
         <Projects />
         <OnMount callback={onLayout} />

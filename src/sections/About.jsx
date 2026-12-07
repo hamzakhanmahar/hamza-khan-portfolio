@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import SectionHeader from '../components/SectionHeader.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { SplitText } from '../components/SplitText.jsx'
-import { gsap, MQ, ScrollTrigger, useGSAP } from '../motion/gsap.js'
+import { gsap, MQ, useGSAP } from '../motion/gsap.js'
 
 const principles = [
   {
@@ -57,7 +57,7 @@ function StackDiagram() {
             <div className="group relative rounded-xl border border-line bg-bg p-4 transition-colors duration-500 hover:border-accent/50 sm:p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <p className="text-[1.05rem] font-semibold tracking-tight">{l.title}</p>
-                <p className="meta uppercase tracking-[0.18em] !text-accent">{l.tag}</p>
+                <p className="meta uppercase tracking-[0.18em] !text-accent-ink">{l.tag}</p>
               </div>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {l.items.map((it) => (
@@ -109,52 +109,6 @@ export default function About() {
         )
       })
 
-      // Desktop: the four principles become a pinned dial — the number turns while each
-      // principle rises through the centre, sharp in focus and blurred as it moves away.
-      mm.add(MQ.desk, () => {
-        const wrap = q('[data-dial]')[0]
-        const stageEl = q('.dial-stage')[0]
-        const items = q('.dial-item')
-        const nums = q('[data-dial-nums]')[0]
-        const bar = q('[data-dial-bar]')[0]
-        wrap.classList.add('dial-on')
-        const n = items.length
-        const spacing = Math.min(window.innerHeight * 0.26, 240)
-        const set = items.map((el) => ({
-          y: gsap.quickSetter(el, 'y', 'px'),
-          o: gsap.quickSetter(el, 'opacity'),
-          s: gsap.quickSetter(el, 'scale'),
-          f: gsap.quickSetter(el, 'filter'),
-        }))
-        const setNum = gsap.quickSetter(nums, 'yPercent')
-        const render = (p) => {
-          const pos = p * (n - 1)
-          set.forEach((s, i) => {
-            const d = i - pos
-            const a = Math.min(Math.abs(d), 1.6)
-            s.y(d * spacing)
-            s.o(1 - Math.min(Math.abs(d), 1) * 0.82)
-            s.s(1 - a * 0.07)
-            s.f(`blur(${(a * 5).toFixed(2)}px)`)
-          })
-          setNum((-pos * 100) / n)
-          bar.style.transform = `scaleY(${p})`
-        }
-        render(0)
-        const st = ScrollTrigger.create({
-          trigger: stageEl,
-          start: 'top top',
-          end: () => `+=${(n - 1) * window.innerHeight * 0.65}`,
-          pin: true,
-          onUpdate: (self) => render(self.progress),
-        })
-        return () => {
-          st.kill()
-          wrap.classList.remove('dial-on')
-          gsap.set([...items, nums], { clearProps: 'all' })
-          bar.style.transform = ''
-        }
-      })
     },
     { scope: root },
   )
@@ -169,7 +123,7 @@ export default function About() {
           <SplitText
             text={[
               ['I’m Hamza, a '],
-              ['Full-Stack Developer.', 'font-serif font-normal italic text-accent'],
+              ['Full-Stack Developer.', 'font-serif font-normal italic text-accent-ink'],
               [' I build modern, scalable web applications using MongoDB, Express.js, React.js, and Node.js — working across both backend systems and frontend experiences.'],
             ]}
           />
@@ -199,41 +153,24 @@ export default function About() {
         </div>
       </div>
 
-      {/* How I work — pinned dial on desktop, a simple grid everywhere else */}
-      <div data-dial className="container-x mt-20 sm:mt-28">
-        <div className="dial-stage">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
-            <div className="lg:col-span-4">
-              <p className="eyebrow flex items-center gap-3">
-                <span className="h-px w-8 bg-accent" aria-hidden="true" />
-                How I work
-              </p>
-              <div className="dial-num mt-6 items-end gap-5" aria-hidden="true">
-                <div className="h-[1em] overflow-hidden font-mono text-[clamp(6rem,3rem+7vw,11rem)] font-medium leading-none tracking-[-0.06em] text-accent">
-                  <div data-dial-nums>
-                    {principles.map((_, i) => (
-                      <div key={i} className="h-[1em]">{String(i + 1).padStart(2, '0')}</div>
-                    ))}
-                  </div>
-                </div>
-                <div className="mb-3 h-24 w-px bg-line-strong">
-                  <div data-dial-bar className="h-full w-full origin-top scale-y-0 bg-accent" />
-                </div>
-                <p className="meta mb-2">/ {String(principles.length).padStart(2, '0')}</p>
-              </div>
-            </div>
-
-            <dl className="dial-list grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:col-span-8">
-              {principles.map((p, i) => (
-                <Reveal key={p.title} delay={i * 70} className="dial-item bg-bg p-5 sm:p-6">
-                  <p.icon size={20} className="dial-icon text-accent" strokeWidth={1.6} aria-hidden="true" />
-                  <dt className="dial-title mt-4 text-[1rem] font-semibold tracking-tight">{p.title}</dt>
-                  <dd className="dial-text mt-1.5 text-[0.92rem] leading-relaxed text-muted">{p.text}</dd>
-                </Reveal>
-              ))}
-            </dl>
-          </div>
-        </div>
+      {/* Principles */}
+      <div className="container-x mt-20 sm:mt-28">
+        <p className="eyebrow flex items-center gap-3">
+          <span className="h-px w-8 bg-accent" aria-hidden="true" />
+          Principles
+        </p>
+        <dl className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+          {principles.map((p, i) => (
+            <Reveal key={p.title} delay={i * 70} className="group bg-bg p-6 transition-colors duration-500 hover:bg-bg-2 sm:p-7">
+              <span className="flex items-center justify-between">
+                <p.icon size={22} className="text-accent-ink transition-transform duration-500 ease-out-expo group-hover:-translate-y-0.5" strokeWidth={1.6} aria-hidden="true" />
+                <span className="meta">{String(i + 1).padStart(2, '0')}</span>
+              </span>
+              <dt className="mt-8 text-[1.15rem] font-semibold tracking-tight">{p.title}</dt>
+              <dd className="mt-2 text-[0.92rem] leading-relaxed text-muted">{p.text}</dd>
+            </Reveal>
+          ))}
+        </dl>
       </div>
     </section>
   )

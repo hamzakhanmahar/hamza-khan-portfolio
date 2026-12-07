@@ -4,7 +4,6 @@ import Link from '../router/Link.jsx'
 import NotFound from './NotFound.jsx'
 import TechIcon from '../components/TechIcon.jsx'
 import RollText from '../components/RollText.jsx'
-import Magnetic from '../components/Magnetic.jsx'
 import Reveal from '../components/Reveal.jsx'
 import { RevealText, SplitText } from '../components/SplitText.jsx'
 import { ProjectImage, workHref } from '../sections/Projects.jsx'
@@ -104,7 +103,7 @@ function CaseStudyPage({ project, index, ready }) {
             <RollText text="All work" />
           </Link>
           <p className="meta">
-            Case study <span className="text-accent">{num(index)}</span> / {num(projects.length - 1)}
+            Case study <span className="text-accent-ink">{num(index)}</span> / {num(projects.length - 1)}
           </p>
         </div>
 
@@ -163,12 +162,12 @@ function CaseStudyPage({ project, index, ready }) {
             <span className="h-px w-8 bg-accent" aria-hidden="true" />
             What it does
           </p>
-          <RevealText as="h2" text={[['Key '], ['features', 'font-serif font-normal italic text-accent']]} className="h2 mt-6" />
+          <RevealText as="h2" text={[['Key '], ['features', 'font-serif font-normal italic text-accent-ink']]} className="h2 mt-6" />
         </div>
         <ol className="lg:col-span-8">
           {project.features.map((f, i) => (
             <Reveal as="li" key={f} delay={i * 70} className="grid grid-cols-[3rem_minmax(0,1fr)] gap-4 border-t border-line py-7 last:border-b sm:grid-cols-[5rem_minmax(0,1fr)]">
-              <span className="font-mono text-[0.85rem] text-accent">{num(i)}</span>
+              <span className="font-mono text-[0.85rem] text-accent-ink">{num(i)}</span>
               <span className="text-[clamp(1.1rem,0.95rem+0.6vw,1.45rem)] leading-snug tracking-[-0.01em]">{f}</span>
             </Reveal>
           ))}
@@ -179,7 +178,7 @@ function CaseStudyPage({ project, index, ready }) {
             <span className="h-px w-8 bg-accent" aria-hidden="true" />
             Built with
           </p>
-          <RevealText as="h2" text={[['The '], ['stack', 'font-serif font-normal italic text-accent']]} className="h2 mt-6" />
+          <RevealText as="h2" text={[['The '], ['stack', 'font-serif font-normal italic text-accent-ink']]} className="h2 mt-6" />
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
           {project.technologies.map((t, i) => (
@@ -209,8 +208,6 @@ function CaseStudyPage({ project, index, ready }) {
           <Link
             to={workHref(next)}
             title={next.title}
-            data-cursor="view"
-            data-cursor-label="Next"
             className="group mt-10 grid items-end gap-8 md:grid-cols-12"
           >
             <span data-next className="block text-[clamp(2.5rem,1rem+6vw,7.5rem)] font-semibold leading-[0.92] tracking-[-0.055em] md:col-span-8">
@@ -222,10 +219,10 @@ function CaseStudyPage({ project, index, ready }) {
             </span>
           </Link>
           <div className="mt-12 flex justify-center">
-            <Magnetic as={Link} to="/#contact" title="Contact" className="btn btn-primary !rounded-full">
+            <Link to="/#contact" title="Contact" className="btn btn-primary !rounded-full">
               <RollText text="Start a conversation" />
               <ArrowUpRight size={17} aria-hidden="true" />
-            </Magnetic>
+            </Link>
           </div>
         </div>
       </nav>

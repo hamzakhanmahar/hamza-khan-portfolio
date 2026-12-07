@@ -3,8 +3,8 @@ import { AnimatePresence, m } from 'framer-motion'
 import { ArrowRight, Download, Mail } from 'lucide-react'
 import Logo from './Logo.jsx'
 import ThemeToggle from './ThemeToggle.jsx'
+import PaletteSwitch from './PaletteSwitch.jsx'
 import RollText from './RollText.jsx'
-import Magnetic from './Magnetic.jsx'
 import { navItems, profile, sections } from '../data/profile.js'
 import { useActiveSection, useHideOnScroll, useScrolled } from '../hooks/useScrollState.js'
 import { useLocalTime } from '../hooks/useLocalTime.js'
@@ -100,16 +100,16 @@ export default function Navbar({ ready, path }) {
         onFocus={() => setFocusWithin(true)}
         onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setFocusWithin(false)}
         className={cn(
-          'nav-shell fixed inset-x-0 top-0 z-50 border-b',
+          'nav-shell fixed inset-x-0 top-0 z-50',
           ready ? 'opacity-100' : 'opacity-0',
-          scrolled && !open ? 'border-line bg-bg/75 backdrop-blur-xl backdrop-saturate-150' : 'border-transparent bg-transparent',
+          scrolled && !open ? 'nav-scrolled' : '',
         )}
       >
         <nav aria-label="Primary" className="container-x flex h-[var(--nav-h)] items-center justify-between gap-4">
           <a
             href="/"
             onClick={anchorClick('home', close)}
-            className="group flex min-h-11 items-center gap-3 rounded-lg"
+            className="nav-pill-group group flex min-h-11 items-center gap-3 rounded-full py-1 pl-1 pr-1 xs:pr-4"
             aria-label={`${profile.name} — home`}
           >
             <Logo className="transition-transform duration-500 group-hover:rotate-[-8deg]" />
@@ -124,7 +124,7 @@ export default function Navbar({ ready, path }) {
           </a>
 
           {/* Desktop navigation with sliding active pill */}
-          <ul ref={listRef} className="relative hidden items-center lg:flex">
+          <ul ref={listRef} className="nav-pill-group relative hidden items-center rounded-full p-1 lg:flex">
             <span
               aria-hidden="true"
               className="nav-pill absolute left-0 top-1/2 h-9 rounded-full bg-fg/[0.07]"
@@ -150,22 +150,23 @@ export default function Navbar({ ready, path }) {
             })}
           </ul>
 
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Magnetic
+          <div className="nav-pill-group flex items-center gap-1.5 rounded-full p-1">
+            <PaletteSwitch className="!border-0 !p-0" />
+            <ThemeToggle className="!size-10 !border-0" />
+            <a
               href={sectionHref('contact')}
               onClick={anchorClick('contact')}
-              className="btn btn-primary hidden !min-h-11 !rounded-full !px-5 lg:inline-flex"
+              className="btn btn-primary hidden !min-h-10 !rounded-full !px-5 lg:inline-flex"
             >
               <RollText text="Let’s Talk" />
               <ArrowRight size={16} className="i-arrow-right" aria-hidden="true" />
-            </Magnetic>
+            </a>
 
             {/* Hamburger */}
             <button
               ref={toggleRef}
               type="button"
-              className="relative grid size-11 place-items-center rounded-full border border-line lg:hidden"
+              className="relative grid size-10 place-items-center rounded-full bg-fg/[0.06] lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
@@ -230,7 +231,7 @@ export default function Navbar({ ready, path }) {
                         <span
                           className={cn(
                             'text-[clamp(1.9rem,8vw,2.75rem)] font-semibold leading-none tracking-[-0.03em] transition-colors',
-                            current === item.id ? 'font-serif font-normal italic text-accent' : 'text-fg',
+                            current === item.id ? 'font-serif font-normal italic text-accent-ink' : 'text-fg',
                           )}
                         >
                           {item.label}

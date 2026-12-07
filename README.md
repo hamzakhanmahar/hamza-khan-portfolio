@@ -35,16 +35,20 @@ npm run preview    # serve the production build locally
 - `public/images/og-image.jpg` — 1200×630 social share image built from the same photo.
 - To replace the CV later, overwrite the PDF using the same file name.
 
-## Theme
+## Themes
 
-- Dark ("Obsidian") and light themes share one set of CSS variables in `src/index.css`; components only use token classes (`bg-bg`, `text-fg`, `text-accent`, `border-line` …).
-- The theme is chosen before first paint by the inline script in `index.html` (saved choice → OS preference → dark) and toggled from the navbar. Logic lives in `src/theme/`.
+- Two visual themes — **Studio Blue** (near-black / near-white, electric blue) and **Warm Editorial** (navy `#222438`, cream `#F7F3EC`, orange `#F07D52`) — each with a dark and a light appearance. Visitors pick both from the navbar; both choices are saved in `localStorage` and the first visit follows the OS appearance.
+- All colours live in `src/index.css` as token blocks per `[data-palette][data-theme]`. Components use token classes only: `bg-accent` / `text-on-accent` for fills, `text-accent-ink` for accent-coloured text (kept ≥ 4.5:1 in every combination).
+- `.mode-dark` / `.mode-light` force an appearance on one element while keeping the palette (the Process section is always dark).
+- The choice is applied before first paint by the inline script in `index.html`; logic lives in `src/theme/`.
 
 ## Motion
 
 - `src/motion/gsap.js` is the only place GSAP is configured — import `gsap`, `ScrollTrigger`, `useGSAP` and the `MQ` media conditions from there. Every animation runs inside `gsap.matchMedia()` (`MQ.motion`, `MQ.desk`, `MQ.touch`) and sets its own start state, so reduced-motion visitors see the finished layout.
 - `src/motion/SmoothScroll.jsx` runs Lenis on GSAP's ticker (off for reduced motion; touch scrolling stays native).
-- Interaction components: `Cursor` (desktop custom cursor — add `data-cursor="view" data-cursor-label="…"` to any element for the big labelled state), `Magnetic`, `RollText` (letter-roll hover), `SplitText` / `RevealText` (masked word/char reveals rendered by React), `Marquee` (scroll-velocity aware).
+- Interaction components: `RollText` (letter-roll hover/focus), `SplitText` / `RevealText` (masked word/char reveals rendered by React), `Marquee` (scroll-velocity aware). No pointer-following effects: everything works with keyboard and touch.
+- Particle graphics are plain 2D canvas (`src/motion/useCanvasLoop.js`): `ParticleWave` (hero terrain), `ParticleRing` (portrait ring) and `ProcessField` (formations that re-shape per process stage). They pause off-screen and in background tabs, and draw a single still frame for reduced motion.
+- Process stages are in `src/data/process.js`; the project showcase (arrows / ← → keys / swipe) is `src/sections/Projects.jsx`.
 - In-page navigation goes through `goToSection()` / `anchorClick()` in `src/utils/scroll.js`: smooth scroll on the home page, page transition from anywhere else.
 
 ## Pages & routing

@@ -4,7 +4,6 @@ import Loader from './components/Loader.jsx'
 import Navbar from './components/Navbar.jsx'
 import ScrollProgress from './components/ScrollProgress.jsx'
 import Footer from './components/Footer.jsx'
-import Cursor from './components/Cursor.jsx'
 import PageTransition from './components/PageTransition.jsx'
 import SmoothScroll from './motion/SmoothScroll.jsx'
 import { ScrollTrigger } from './motion/gsap.js'
@@ -68,7 +67,6 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <LazyMotion features={domAnimation} strict={false}>
         <SmoothScroll />
-        <Cursor />
         <div className="grain">
           <a href="#main" className="skip-link">Skip to content</a>
           {loaderMounted && <Loader onReveal={reveal} onComplete={unmountLoader} />}

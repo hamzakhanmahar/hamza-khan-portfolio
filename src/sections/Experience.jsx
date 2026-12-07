@@ -23,7 +23,7 @@ function TimelineItem({ job, index }) {
       </span>
 
       <Reveal className="min-w-0 lg:pt-1">
-        <p className="meta uppercase tracking-[0.14em] !text-accent">{String(index + 1).padStart(2, '0')}</p>
+        <p className="meta uppercase tracking-[0.14em] !text-accent-ink">{String(index + 1).padStart(2, '0')}</p>
         <p className="mt-3 font-mono text-[0.9rem] text-fg">{job.period}</p>
         <p className="mt-1 text-[0.9rem] text-muted">{job.location}</p>
         <p className="tag mt-4">{job.mode}</p>
@@ -36,7 +36,7 @@ function TimelineItem({ job, index }) {
         <ul className="mt-7 space-y-4">
           {job.points.map((p, i) => (
             <li key={p} className="flex gap-3.5 text-[0.98rem] leading-relaxed text-muted" style={{ transitionDelay: `${i * 60}ms` }}>
-              <Check size={16} className="mt-1.5 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+              <Check size={16} className="mt-1.5 shrink-0 text-accent-ink" strokeWidth={2.2} aria-hidden="true" />
               <span className="min-w-0">{p}</span>
             </li>
           ))}

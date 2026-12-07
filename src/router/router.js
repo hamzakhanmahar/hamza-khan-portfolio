@@ -12,12 +12,7 @@ let action = 'load' // 'load' | 'push' | 'pop'
 
 const newKey = () => `k${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const entryKey = () => history.state?.key ?? 'root'
-/** Also fired as a DOM event so non-React pieces (e.g. the cursor) can reset on page change. */
-export const NAVIGATE_EVENT = 'hk:navigate'
-const notify = () => {
-  listeners.forEach((l) => l())
-  window.dispatchEvent(new Event(NAVIGATE_EVENT))
-}
+const notify = () => listeners.forEach((l) => l())
 
 function readStore() {
   try {

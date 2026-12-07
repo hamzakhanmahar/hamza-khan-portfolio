@@ -24,8 +24,6 @@ export const DUR = { fast: 0.25, base: 0.6, slow: 1.2 }
  */
 export const MQ = {
   motion: '(prefers-reduced-motion: no-preference)',
-  desk: '(hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)',
-  touch: '(prefers-reduced-motion: no-preference) and (not ((hover: hover) and (pointer: fine) and (min-width: 1024px)))',
 }
 
 gsap.defaults({ ease: EASE.out, duration: DUR.base })

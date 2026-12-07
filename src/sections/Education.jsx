@@ -59,7 +59,7 @@ export default function Education() {
               <span className="size-1.5 rounded-full bg-accent" />
             </span>
             <Reveal className="lg:col-span-3">
-              <GraduationCap size={24} className="text-accent" strokeWidth={1.5} aria-hidden="true" />
+              <GraduationCap size={24} className="text-accent-ink" strokeWidth={1.5} aria-hidden="true" />
               <p className="mt-4 font-mono text-[0.9rem]">{education.period}</p>
               <p className="tag mt-4">Degree</p>
             </Reveal>
@@ -91,7 +91,7 @@ export default function Education() {
                 <span className="size-1.5 rounded-full bg-accent" />
               </span>
               <Reveal className="lg:col-span-3">
-                <Award size={24} className="text-accent" strokeWidth={1.5} aria-hidden="true" />
+                <Award size={24} className="text-accent-ink" strokeWidth={1.5} aria-hidden="true" />
                 <p className="tag mt-4">{c.type}</p>
               </Reveal>
               <Reveal delay={90} className="min-w-0 lg:col-span-9">
