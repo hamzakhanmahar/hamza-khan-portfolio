@@ -62,6 +62,7 @@ export const sections = [
   { id: 'about', nav: 'about' },
   { id: 'experience', nav: 'experience' },
   { id: 'services', nav: 'services' },
+  { id: 'process', nav: 'services' },
   { id: 'projects', nav: 'projects' },
   { id: 'skills', nav: 'skills' },
   { id: 'education', nav: 'skills' },

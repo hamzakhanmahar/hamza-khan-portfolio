@@ -1,171 +1,167 @@
-import { useRef } from 'react'
-import { m, useScroll, useTransform } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
-import SectionHeader from '../components/SectionHeader.jsx'
-import Reveal from '../components/Reveal.jsx'
+import { useCallback, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react'
+import Link from '../router/Link.jsx'
+import RollText from '../components/RollText.jsx'
+import { SplitText } from '../components/SplitText.jsx'
+import CurvedRing from '../components/CurvedRing.jsx'
 import { projects } from '../data/projects.js'
-import { useMedia, usePrefersReducedMotion } from '../hooks/useMedia.js'
-import { cn } from '../utils/cn.js'
+import { gsap, useGSAP } from '../motion/gsap.js'
+import { transitionTo } from '../router/transition.js'
+import { prefersReducedMotion } from '../utils/scroll.js'
 
-/** Framed case-study visual with soft parallax and a gentle hover zoom. */
-function ProjectVisual({ project, featured, progress }) {
-  const reduce = usePrefersReducedMotion()
-  const wide = useMedia('(min-width: 1024px)')
-  // parallax travel stays well below the grid gap so a visual can never touch its own text
-  const travel = reduce ? 0 : wide ? (featured ? 22 : 28) : 8
-  const y = useTransform(progress, [0, 1], [travel, -travel])
+export const workHref = (p) => `/work/${p.id}`
+const num = (i) => String(i + 1).padStart(2, '0')
+const total = projects.length
 
+export function ProjectImage({ project, sizes = '100vw', className, loading = 'lazy', alt }) {
+  const img = project.image
   return (
-    <Reveal variant="clip" className="min-w-0">
-      <m.div style={{ y }} className="will-change-transform">
-        <div
-          className={cn(
-            'group/visual relative overflow-hidden rounded-[14px] border border-line-strong bg-bg-2',
-            'shadow-[0_40px_90px_-40px_rgba(0,0,0,0.95)] transition-[border-color,box-shadow] duration-700',
-            'hover:border-accent/45 hover:shadow-[0_40px_100px_-40px_rgba(255,77,90,0.22)]',
-          )}
-        >
-          <div className="transition-transform duration-[1200ms] ease-out-expo group-hover/visual:scale-[1.025]">
-            <img
-              src={project.image.src}
-              srcSet={`${project.image.src960} 960w, ${project.image.src} ${project.image.width}w`}
-              sizes={featured ? '(min-width: 1280px) 1200px, 100vw' : '(min-width: 1024px) 58vw, 100vw'}
-              width={project.image.width}
-              height={project.image.height}
-              alt={project.visualAlt}
-              loading="lazy"
-              decoding="async"
-              draggable="false"
-              className="block h-auto w-full"
-            />
-          </div>
-        </div>
-      </m.div>
-    </Reveal>
+    <img
+      src={img.src}
+      srcSet={`${img.src960} 960w, ${img.src} ${img.width}w`}
+      sizes={sizes}
+      width={img.width}
+      height={img.height}
+      alt={alt ?? project.visualAlt}
+      loading={loading}
+      decoding="async"
+      draggable="false"
+      className={className}
+    />
   )
 }
 
-function ProjectHead({ project, index, featured }) {
-  return (
-    <div className="min-w-0">
-      <Reveal className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="font-mono text-[0.8rem] text-accent">{String(index + 1).padStart(2, '0')}</span>
-        <span className="h-px w-8 bg-line-strong" aria-hidden="true" />
-        <span className="eyebrow">{featured ? 'Featured project' : 'Project'}</span>
-      </Reveal>
-
-      <Reveal as="h3" id={`${project.id}-t`} delay={70} className={cn(featured ? 'h2 mt-5' : 'h3 mt-4')}>
-        {project.title}
-      </Reveal>
-      <Reveal delay={110}>
-        <p className="mt-3 font-mono text-[0.8rem] uppercase leading-relaxed tracking-[0.08em] text-muted">{project.category}</p>
-      </Reveal>
-
-      <Reveal delay={150}>
-        <p className={cn('mt-6', featured ? 'lead !text-fg/85 max-w-[40ch]' : 'text-[1.02rem] leading-relaxed text-fg/90')}>
-          {project.description}
-        </p>
-      </Reveal>
-    </div>
-  )
+/** A screenshot face for the ring: cover-fit, anchored to the top. */
+function ScreenFace({ project, W }) {
+  const dpr = typeof window === 'undefined' ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+  const url = W * dpr <= 960 ? project.image.src960 : project.image.src
+  return <span className="block size-full bg-bg-3 bg-cover bg-top bg-no-repeat" style={{ backgroundImage: `url(${url})` }} />
 }
 
-function ProjectBody({ project, bordered = true }) {
+/**
+ * Selected work — screens curved like glass panels orbiting a ring around the headline
+ * (after miscstudio.nl). Drag / swipe, arrow buttons or ← → to spin; click the front screen
+ * to open its case study.
+ */
+export default function Projects() {
+  const root = useRef(null)
+  const ring = useRef(null)
+  const [index, setIndex] = useState(0)
+  const project = projects[index]
   const { links = {} } = project
-  return (
-    <div className="min-w-0">
-      <Reveal delay={190}>
-        <ul className={cn('space-y-2.5', bordered && 'border-t border-line pt-6')}>
-          {project.features.map((f) => (
-            <li key={f} className="flex gap-3 text-[0.94rem] leading-relaxed text-muted">
-              <span className="mt-[0.72em] h-px w-3 shrink-0 bg-accent" aria-hidden="true" />
-              <span className="min-w-0">{f}</span>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
+  const go = (dir) => ring.current?.go(dir)
 
-      <Reveal delay={230}>
-        <ul className="mt-7 flex flex-wrap gap-2" aria-label={`${project.title} technology stack`}>
-          {project.technologies.map((t) => (
-            <li key={t} className="tag">{t}</li>
-          ))}
-        </ul>
-      </Reveal>
+  const renderFace = useCallback((p, _i, _active, geo) => <ScreenFace project={p} W={geo.W} />, [])
+  const open = useCallback((i) => transitionTo(workHref(projects[i]), { title: projects[i].title }), [])
 
-      {/* Only rendered once real URLs are added to projects.js */}
-      {(links.live || links.github) && (
-        <Reveal delay={260} className="mt-8 flex flex-wrap gap-3">
-          {links.live && (
-            <a href={links.live} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-              Live Demo <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-          )}
-          {links.github && (
-            <a href={links.github} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              GitHub <ArrowUpRight size={17} aria-hidden="true" />
-            </a>
-          )}
-        </Reveal>
-      )}
-    </div>
+  // project title rolls in on each change
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return
+      gsap.from(root.current.querySelectorAll('[data-info] .split-item'), { yPercent: 110, duration: 0.9, ease: 'expo.out', stagger: 0.02 })
+      gsap.from(root.current.querySelectorAll('[data-info-fade]'), { y: 12, opacity: 0, duration: 0.8, ease: 'expo.out', delay: 0.1 })
+    },
+    { scope: root, dependencies: [index], revertOnUpdate: true },
   )
-}
 
-function ProjectBlock({ project, index }) {
-  const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
-  const featured = project.featured
-  // Featured sits full-bleed; the rest alternate image-left / image-right for editorial rhythm.
-  const imageLeft = index % 2 === 1
-
-  if (featured) {
-    return (
-      <article ref={ref} aria-labelledby={`${project.id}-t`} className="grid gap-10 lg:gap-14">
-        <ProjectVisual project={project} featured progress={scrollYProgress} />
-        <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
-          <div className="min-w-0 lg:col-span-6">
-            <ProjectHead project={project} index={index} featured />
-          </div>
-          <div className="min-w-0 lg:col-span-6 lg:pt-[3.2rem]">
-            <ProjectBody project={project} />
-          </div>
-        </div>
-      </article>
-    )
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      go(1)
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      go(-1)
+    }
   }
 
   return (
-    <article
-      ref={ref}
-      aria-labelledby={`${project.id}-t`}
-      className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14 xl:gap-20"
-    >
-      <div className={cn('min-w-0 lg:col-span-7', imageLeft ? 'lg:order-1' : 'lg:order-2')}>
-        <ProjectVisual project={project} progress={scrollYProgress} />
-      </div>
-      <div className={cn('min-w-0 lg:col-span-5', imageLeft ? 'lg:order-2' : 'lg:order-1')}>
-        <ProjectHead project={project} index={index} />
-        <div className="mt-6">
-          <ProjectBody project={project} />
-        </div>
-      </div>
-    </article>
-  )
-}
+    <section ref={root} id="projects" aria-labelledby="projects-title" className="relative isolate overflow-hidden border-t border-line py-[clamp(4rem,2.5rem+6vw,7rem)]">
+      <div className="dots dots-fade pointer-events-none absolute inset-0 -z-10" aria-hidden="true" />
 
-export default function Projects() {
-  return (
-    <section id="projects" aria-labelledby="projects-title" className="section border-t border-line">
       <div className="container-x">
-        <SectionHeader index="04" label="Selected Work" title="Things I’ve built." id="projects-title">
-        </SectionHeader>
-
-        <div className="flex flex-col gap-24 sm:gap-32 lg:gap-40">
-          {projects.map((p, i) => (
-            <ProjectBlock key={p.id} project={p} index={i} />
-          ))}
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="projects-title" className="eyebrow flex items-center gap-3">
+            <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
+            04 — Selected work
+          </h2>
+          <p className="font-mono text-[0.85rem] tabular-nums text-muted" aria-hidden="true">
+            <span className="text-fg">{num(index)}</span> / {num(total - 1)}
+          </p>
         </div>
+      </div>
+
+      <div role="region" aria-roledescription="carousel" aria-label="Selected projects" onKeyDown={onKeyDown} className="relative">
+        <CurvedRing
+          ref={ring}
+          items={projects}
+          renderFace={renderFace}
+          onIndexChange={setIndex}
+          onFrontClick={open}
+          className="mt-2 h-[clamp(22rem,64vw,48rem)]"
+          backdrop={
+            <p className="whitespace-nowrap text-center text-[clamp(3.5rem,0.5rem+15vw,19rem)] font-semibold leading-[0.84] tracking-[-0.055em] text-fg">
+              <span className="block -translate-x-[6%]">Things I’ve</span>
+              <span className="block translate-x-[30%] font-serif font-normal italic tracking-[-0.02em] text-accent">built.</span>
+            </p>
+          }
+        />
+
+        {/* info + controls */}
+        <div className="container-x relative z-10 mt-6 grid items-end gap-6 md:grid-cols-12">
+          <div data-info className="min-w-0 md:col-span-7" key={project.id}>
+            <h3 className="text-[clamp(1.7rem,1.2rem+1.8vw,2.75rem)] font-semibold leading-[1.02] tracking-[-0.04em]">
+              <span className="sr-only">{project.title}</span>
+              <SplitText text={project.title} by="words" />
+            </h3>
+            <p data-info-fade className="mt-2 text-[0.92rem] text-muted">
+              {project.category} <span className="text-dim">·</span> {project.technologies.slice(0, 3).join(', ')}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 md:col-span-5 md:justify-end">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous project"
+              className="grid size-12 place-items-center rounded-full bg-bg text-fg shadow-[0_6px_24px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line-strong transition-[background-color,color] duration-300 hover:bg-fg hover:text-bg"
+            >
+              <ArrowLeft size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next project"
+              className="grid size-12 place-items-center rounded-full bg-bg text-fg shadow-[0_6px_24px_-8px_rgb(0_0_0/0.35)] ring-1 ring-line-strong transition-[background-color,color] duration-300 hover:bg-fg hover:text-bg"
+            >
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+            <Link to={workHref(project)} title={project.title} className="btn btn-primary !rounded-full !pl-6 !pr-2">
+              <RollText text="View case study" />
+              <span className="sr-only">: {project.title}</span>
+              <span className="grid size-8 place-items-center rounded-full bg-on-accent text-accent">
+                <ArrowRight size={16} aria-hidden="true" />
+              </span>
+            </Link>
+            {(links.live || links.github) && (
+              <span className="flex w-full gap-3 md:justify-end">
+                {links.live && (
+                  <a href={links.live} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !min-h-11 !rounded-full !px-4">
+                    Live Demo <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+                {links.github && (
+                  <a href={links.github} target="_blank" rel="noopener noreferrer" className="btn btn-ghost !min-h-11 !rounded-full !px-4">
+                    GitHub <ArrowUpRight size={16} aria-hidden="true" />
+                  </a>
+                )}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <p className="sr-only" aria-live="polite">
+          Project {index + 1} of {total}: {project.title}
+        </p>
       </div>
     </section>
   )

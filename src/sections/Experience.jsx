@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { useScroll, useTransform, m } from 'framer-motion'
+import { gsap, MQ, useGSAP } from '../motion/gsap.js'
 import { Check } from 'lucide-react'
 import SectionHeader from '../components/SectionHeader.jsx'
 import Reveal from '../components/Reveal.jsx'
@@ -23,7 +23,7 @@ function TimelineItem({ job, index }) {
       </span>
 
       <Reveal className="min-w-0 lg:pt-1">
-        <p className="meta uppercase tracking-[0.14em] !text-accent">{String(index + 1).padStart(2, '0')}</p>
+        <p className="meta uppercase tracking-[0.14em] !text-accent-ink">{String(index + 1).padStart(2, '0')}</p>
         <p className="mt-3 font-mono text-[0.9rem] text-fg">{job.period}</p>
         <p className="mt-1 text-[0.9rem] text-muted">{job.location}</p>
         <p className="tag mt-4">{job.mode}</p>
@@ -36,7 +36,7 @@ function TimelineItem({ job, index }) {
         <ul className="mt-7 space-y-4">
           {job.points.map((p, i) => (
             <li key={p} className="flex gap-3.5 text-[0.98rem] leading-relaxed text-muted" style={{ transitionDelay: `${i * 60}ms` }}>
-              <Check size={16} className="mt-1.5 shrink-0 text-accent" strokeWidth={2.2} aria-hidden="true" />
+              <Check size={16} className="mt-1.5 shrink-0 text-accent-ink" strokeWidth={2.2} aria-hidden="true" />
               <span className="min-w-0">{p}</span>
             </li>
           ))}
@@ -64,8 +64,21 @@ function TimelineItem({ job, index }) {
 
 export default function Experience() {
   const track = useRef(null)
-  const { scrollYProgress } = useScroll({ target: track, offset: ['start 70%', 'end 55%'] })
-  const grow = useTransform(scrollYProgress, [0, 1], [0, 1])
+
+  // the accent rail fills as the timeline scrolls through the reading zone
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add(MQ.motion, () => {
+        gsap.fromTo(
+          '[data-rail]',
+          { scaleY: 0 },
+          { scaleY: 1, ease: 'none', scrollTrigger: { trigger: track.current, start: 'top 70%', end: 'bottom 55%', scrub: true } },
+        )
+      })
+    },
+    { scope: track },
+  )
 
   return (
     <section id="experience" aria-labelledby="experience-title" className="section border-t border-line bg-bg-2/40">
@@ -77,11 +90,7 @@ export default function Experience() {
         <div ref={track} className="relative">
           {/* timeline rail + growing line */}
           <div className="absolute bottom-0 left-0 top-2 w-px bg-line-strong" aria-hidden="true" />
-          <m.div
-            className="absolute bottom-0 left-0 top-2 w-px origin-top bg-accent"
-            style={{ scaleY: grow }}
-            aria-hidden="true"
-          />
+          <div data-rail className="absolute bottom-0 left-0 top-2 w-px origin-top bg-accent" aria-hidden="true" />
           <ol className="relative">
             {experience.map((job, i) => (
               <TimelineItem key={job.id} job={job} index={i} />

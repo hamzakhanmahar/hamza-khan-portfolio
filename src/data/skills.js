@@ -2,10 +2,12 @@
  * Technologies — every item appears on the CV.
  * `si` = brand icon key in src/components/TechIcon.jsx (simple-icons).
  * `icon` = lucide icon name, used for concepts and tools without a brand mark.
+ * `description` = one-line summary of the group (restates the items below, nothing added).
  */
 export const skillGroups = [
   {
     id: 'frontend',
+    description: 'Component-driven, responsive interfaces built with React and modern CSS.',
     title: 'Frontend',
     span: 'lg:col-span-3',
     items: [
@@ -17,6 +19,7 @@ export const skillGroups = [
   },
   {
     id: 'backend',
+    description: 'Server-side JavaScript, routing and REST APIs with Node.js and Express.',
     title: 'Backend',
     span: 'lg:col-span-3',
     items: [
@@ -27,6 +30,7 @@ export const skillGroups = [
   },
   {
     id: 'database',
+    description: 'Document and relational data modelling with MongoDB, Mongoose and MySQL.',
     title: 'Database',
     span: 'lg:col-span-2',
     items: [
@@ -37,6 +41,7 @@ export const skillGroups = [
   },
   {
     id: 'languages',
+    description: 'JavaScript across the whole stack, with a foundation in Python.',
     title: 'Languages',
     span: 'lg:col-span-2',
     items: [
@@ -46,6 +51,7 @@ export const skillGroups = [
   },
   {
     id: 'tools',
+    description: 'Version control, API testing and the everyday development workflow.',
     title: 'Tools',
     span: 'lg:col-span-2',
     items: [
@@ -57,9 +63,9 @@ export const skillGroups = [
   },
   {
     id: 'architecture',
+    description: 'Secure, maintainable structure: token-based auth, role-based access and MVC.',
     title: 'Architecture & Concepts',
     span: 'lg:col-span-6',
-    wide: true,
     items: [
       { name: 'JWT Authentication', icon: 'KeyRound', note: 'Secure, token-based sign-in' },
       { name: 'Role-Based Access Control', icon: 'ShieldCheck', note: 'Guest, Buyer, Seller, Admin' },
